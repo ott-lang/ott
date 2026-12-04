@@ -4,7 +4,7 @@ maintainer: "Thibaut Pérami <Thibaut.Perami@cl.cam.ac.uk>"
 authors: ["Peter Sewell" "Francesco Zappa Nardelli" "Scott Owens"]
 license: "BSD-3-Clause"
 homepage: "http://www.cl.cam.ac.uk/~pes20/ott/"
-bug-reports: "https://github.com/ott-lang/ott/issues"
+bug-reports: "https://github.com/gfngfn/ott/issues"
 depends: [
   "ocaml" {>= "4.07.0"}
   "ocamlbuild" {with-test}
@@ -18,8 +18,8 @@ build: [
   [make "world.byt"] { !ocaml:native }
   ["rm" "src/ott"] {os = "win32"}
   ["cp" "src/ott.opt" "src/ott"] {os = "win32" & ocaml:native}
-  ["cp" "src/ott.byte" "src/ott"] {os = "win32" & !ocaml:native}
-  [make "ott.install"]
+  ["cp" "src/ott.byt" "src/ott"] {os = "win32" & !ocaml:native}
+  [make "otts.install"]
 ]
 run-test: [
   [make "-C" "tests/menhir_tests/test_if"]
@@ -27,7 +27,7 @@ run-test: [
   [make "-C" "tests/menhir_tests/test10menhir_with_aux_args"]
   [make "-C" "tests/menhir_tests/test10menhir_with_aux_rules"]
 ]
-dev-repo: "git+https://github.com/ott-lang/ott.git"
+dev-repo: "git+https://github.com/gfngfn/ott.git"
 synopsis: "A tool for writing definitions of programming languages and calculi"
 description: """
 Ott takes as input a definition of a language syntax and semantics, in a

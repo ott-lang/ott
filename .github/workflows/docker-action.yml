@@ -23,13 +23,14 @@ jobs:
           custom_image: ${{ matrix.image }}
           custom_script: |
             {{before_install}}
-            startGroup "Build ott dependencies"
-              opam pin add -n -y -k path ott .
+            startGroup "Build otts dependencies"
+              opam pin add -n -y -k path otts .
               opam update -y
-              opam install -y -j $(nproc) ott --deps-only
+              opam install -y -j $(nproc) otts --deps-only
             endGroup
-            startGroup "Build ott"
-              opam install -y -v -j $(nproc) ott
+            startGroup "Build otts"
+              opam install -y -v -j $(nproc) otts
+              opam exec -- otts -help
               opam list
             endGroup
             startGroup "Build coq-ott dependencies"
@@ -43,7 +44,7 @@ jobs:
             endGroup
             startGroup "Uninstallation test"
               opam remove -y coq-ott
-              opam remove -y ott
+              opam remove -y otts
             endGroup
           export: 'OPAMWITHTEST'
         env:

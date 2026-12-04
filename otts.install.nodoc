@@ -1,0 +1,6 @@
+bin: ["src/ott" {"otts"}]
+share: [
+  "emacs/ott-mode.el" {"emacs/site-lisp/ott-mode.el"}
+  "tex/ottlayout.sty" {"tex/ottlayout.sty"}
+  "menhir/menhir_library_extra.mly"
+]

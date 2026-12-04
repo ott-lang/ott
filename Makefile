@@ -44,19 +44,19 @@ world.byt:
 clean:
 	cd src; $(MAKE) clean
 	rm -f *~
-	rm -f ott.install
+	rm -f otts.install
 
-# ott.install file ######################################################
+# otts.install file ######################################################
 
-ott.install : built_doc/*
-	cp ott.install.nodoc ott.install
-	echo "doc : [" >> ott.install
-	echo "\"README.md\" { \"README.md\" }" >> ott.install
-	echo "\"LICENCE\" { \"LICENSE\" }" >> ott.install
-	echo "\"built_doc/top2.pdf\" { \"doc/ott_manual.pdf\" }" >> ott.install
-	echo "\"built_doc/top2.html\" { \"doc/ott_manual.html\" }" >> ott.install
-	echo $(patsubst %, "\"%\"", $(wildcard built_doc/*.png)) >> ott.install
-	echo "]" >> ott.install
+otts.install: otts.install.nodoc built_doc/*
+	cp otts.install.nodoc otts.install
+	echo "doc : [" >> otts.install
+	echo "\"README.md\" { \"README.md\" }" >> otts.install
+	echo "\"LICENCE\" { \"LICENSE\" }" >> otts.install
+	echo "\"built_doc/top2.pdf\" { \"doc/ott_manual.pdf\" }" >> otts.install
+	echo "\"built_doc/top2.html\" { \"doc/ott_manual.html\" }" >> otts.install
+	echo $(patsubst %, "\"%\"", $(wildcard built_doc/*.png)) >> otts.install
+	echo "]" >> otts.install
 
 # tests ##################################################################
 
