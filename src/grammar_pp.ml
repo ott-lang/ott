@@ -1496,8 +1496,7 @@ and pp_tex_suffixvar m xd (s,n) =
   | None -> mvr
   | Some hs -> 
       String.concat "" (List.map pp_pseudo_hom_spec_el hs) in
-  if n=0 then pp_tex_MV_NAME m ^"{"^pp_mvr^"}" 
-  else "{"^pp_tex_MV_NAME m ^"{"^pp_mvr^"}"^pp_plain_suffixvar_offset n^"}" 
+  pp_tex_MV_NAME m ^ "{" ^ pp_mvr ^ "}" ^ pp_plain_suffixvar_offset n
 
 and pp_ascii_suffixvar (s,n) = 
   if n=0 then s
@@ -1517,9 +1516,9 @@ and pp_suffix_with_sie m xd sie suff =
   match m with 
   | Ascii ao -> 
       if not(ao.ppa_ugly) then
-        String.concat "" (List.map (pp_suffix_item_with_sie m xd sie false) suff)
+        String.concat "" (List.map (pp_suffix_item_with_sie m xd sie) suff)
       else
-        String.concat "|" (List.map (pp_suffix_item_with_sie m xd sie false) suff)
+        String.concat "|" (List.map (pp_suffix_item_with_sie m xd sie) suff)
   | Tex _ ->
       let suff_subscript = List.filter
           (function suffi -> match suffi with
@@ -1531,18 +1530,18 @@ and pp_suffix_with_sie m xd sie suff =
           (function suffi -> match suffi with
           | Si_punct "\'" -> true
           | _ -> false) suff in
-      String.concat "" (List.map (pp_suffix_item_with_sie m xd sie true) suff_nosubscript)
+      String.concat "" (List.map (pp_suffix_item_with_sie m xd sie) suff_nosubscript)
       ^ (match suff_subscript with 
       | [] -> ""
       | _ -> 
           "_{"
-          ^ String.concat "\\," (List.map (pp_suffix_item_with_sie m xd sie true) suff_subscript)
+          ^ String.concat "\\," (List.map (pp_suffix_item_with_sie m xd sie) suff_subscript)
           ^ "}")
   | (Coq _ | Isa _ | Hol _ | Lem _ | Twf _ | Caml _ | Lex _ | Menhir _) ->
-      (String.concat "" (List.map (pp_suffix_item_with_sie m xd sie false) suff)) 
+      (String.concat "" (List.map (pp_suffix_item_with_sie m xd sie) suff))
 
 
-and pp_suffix_item_with_sie m xd sie nosubscript suffi = 
+and pp_suffix_item_with_sie m xd sie suffi =
   match m with 
   | Ascii ao -> 
       let s = ( match suffi with
@@ -1550,7 +1549,7 @@ and pp_suffix_item_with_sie m xd sie nosubscript suffi =
       | Si_punct s -> s
       | Si_var (s,n) -> s^pp_plain_suffixvar_offset n
       | Si_index i -> 
-          pp_suffix_item_with_sie m xd sie nosubscript 
+          pp_suffix_item_with_sie m xd sie
             ( (*List.nth sie i*) try List.nth sie i with Failure _ -> Si_num "999")) 
       in
       if ao.ppa_ugly then "["^s^"]" else s
@@ -1562,16 +1561,14 @@ and pp_suffix_item_with_sie m xd sie nosubscript suffi =
           if n=0 then s 
           else failwith "non-zero suffix offset in pp_suffix_item_with_sie"
       | Si_index i -> 
-          pp_suffix_item_with_sie m xd sie nosubscript 
+          pp_suffix_item_with_sie m xd sie
             ( (*List.nth sie i*) try List.nth sie i with Failure _ -> Si_num "999") ) 
-  | Tex xo ->  
+  | Tex _ ->
       ( match suffi with
-      | Si_num s -> (*if String.length s = 1 then "_"^s else*)
-        (if nosubscript then "" else "_")^"{\\mathrm{"^s^"}}"
+      | Si_num s -> "\\mathrm{" ^ s ^ "}"
       | Si_punct s -> s
-      | Si_var (s,n) ->  
-          (if nosubscript then "" else "_")^pp_tex_suffixvar m xd (s,n)
-      | Si_index i -> pp_suffix_item_with_sie m xd sie nosubscript (List.nth sie i) )
+      | Si_var (s,n) -> pp_tex_suffixvar m xd (s,n)
+      | Si_index i -> pp_suffix_item_with_sie m xd sie (List.nth sie i) )
 
 (* and pp_plain_bound (suffil,suffiu) = *)
 (*   "(" *)
@@ -3795,7 +3792,7 @@ and pp_symterm_list_body m xd sie (de :dotenv) tmopt include_terminals prod_es s
           @ ["//",TTC_dummy]
           @ [pp_metavarroot m xd bcu.bcu_variable,TTC_dummy] 
           @ ["IN",TTC_dummy]
-          @ [pp_suffix_item_with_sie m xd [] true bcu.bcu_upper,TTC_dummy] 
+          @ [pp_suffix_item_with_sie m xd [] bcu.bcu_upper,TTC_dummy]
           @ ["/>",TTC_dummy]
       | Bound_comp_lu bclu ->
           let es = stlb.stl_elements in
@@ -3804,9 +3801,9 @@ and pp_symterm_list_body m xd sie (de :dotenv) tmopt include_terminals prod_es s
           @ ["//",TTC_dummy]
           @ [pp_metavarroot m xd bclu.bclu_variable,TTC_dummy] 
           @ ["IN",TTC_dummy]
-          @ [pp_suffix_item_with_sie m xd [] true bclu.bclu_lower,TTC_dummy] 
+          @ [pp_suffix_item_with_sie m xd [] bclu.bclu_lower,TTC_dummy]
           @ [pp_dots m xd bclu.bclu_length,TTC_dummy] 
-          @ [pp_suffix_item_with_sie m xd [] true bclu.bclu_upper,TTC_dummy] 
+          @ [pp_suffix_item_with_sie m xd [] bclu.bclu_upper,TTC_dummy]
           @ ["/>",TTC_dummy]
       )
       in if ao.ppa_ugly then [col_magenta ao "[slb",TTC_dummy] @ ss @ [col_magenta ao "slb]",TTC_dummy]  else ss
@@ -3832,16 +3829,16 @@ and pp_symterm_list_body m xd sie (de :dotenv) tmopt include_terminals prod_es s
            ^ pp_tex_insert_spacing
                (pp_symterm_elements' m xd ((Si_var (bcu.bcu_variable,0))::sie) de include_terminals prod_es es)
            ^ "}{" ^ pp_metavarroot m xd bcu.bcu_variable 
-           ^ "}{" ^ pp_suffix_item_with_sie m xd [] true bcu.bcu_upper
+           ^ "}{" ^ pp_suffix_item_with_sie m xd [] bcu.bcu_upper
            ^ "}",TTC_comp]
       | Bound_comp_lu bclu -> 
           [pp_tex_COMP_LU_NAME m ^"{"
            ^ pp_tex_insert_spacing
                (pp_symterm_elements' m xd ((Si_var (bclu.bclu_variable,0))::sie) de include_terminals prod_es es)
            ^ "}{" ^ pp_metavarroot m xd bclu.bclu_variable 
-           ^ "}{" ^ pp_suffix_item_with_sie  m xd [] true bclu.bclu_lower
+           ^ "}{" ^ pp_suffix_item_with_sie m xd [] bclu.bclu_lower
            ^ "}{" ^ pp_dots m xd bclu.bclu_length
-           ^ "}{" ^ pp_suffix_item_with_sie m xd [] true bclu.bclu_upper
+           ^ "}{" ^ pp_suffix_item_with_sie m xd [] bclu.bclu_upper
            ^ "}",TTC_comp]
       )
         
