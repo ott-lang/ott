@@ -149,11 +149,15 @@ repository:
 and then run `opam install coq-ott`.
 
 
-### With opam (github checkout)
+### With opam (this fork)
 
-In the checkout directory, run `opam pin add ott .`.
+From the root of this checkout, run `opam pin add otts .`. This installs the
+`otts` package and command alongside the released `ott` package in the same
+switch.
 
-To rebuild and reinstall after local changes, run `opam upgrade --working-dir ott`  (or `opam upgrade -w ott`).
+To rebuild and reinstall after local changes, run `opam upgrade --working-dir otts`.
+The fork installs its shared files under `$(opam var otts:share)` and its
+documentation under `$(opam var prefix)/doc/otts`.
 
 ### Without opam
 
@@ -175,12 +179,12 @@ run `make install`.
 
 ## To run
 
-Ott runs as a command-line tool. Executing `ott` shows the
-usage and options.  To run Ott on the test file
-`tests/test10.ott`, generating LaTeX in `test10.tex` and
-Coq in `test10.v`, type:
+In the fork's opam installation, `otts -help` shows the usage and options.
+To generate LaTeX and Coq from `tests/test10.ott`, run
 
-  `ott -i tests/test10.ott -o test10.tex -o test10.v`
+  `otts -i tests/test10.ott -o test10.tex -o test10.v`
+
+For a build from this checkout without opam, use `bin/ott`.
 
 Isabelle, HOL, and Lem can be generated with options `-o test10.thy`,
 `-o test10Script.sml`, and `-o test10.lem`, respectively.
@@ -212,10 +216,11 @@ Ott Emacs directory.
 (require 'ott-mode)
 ```
 
-For installations using opam on \*nix systems, it is sufficient to use the following code, which will call `opam config var prefix` at load-time.
+For this fork's opam installation on Unix-like systems, use the package's
+share directory to locate the Emacs mode.
 
 ```ELisp
-(setq opam-share (substring (shell-command-to-string "opam config var share") 0 -1))
+(setq opam-share (substring (shell-command-to-string "opam var otts:share") 0 -1))
 (add-to-list 'load-path (concat opam-share "/emacs/site-lisp"))
 (require 'ott-mode)
 ```
